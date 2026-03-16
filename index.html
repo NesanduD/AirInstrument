@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Air Instrument</title>
+    <style>
+        /* This just makes it look nice and centers everything */
+        body { 
+            font-family: sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            background: #222; 
+            color: white; 
+            margin-top: 50px; 
+        }
+        /* We flip the video horizontally so it acts like a mirror */
+        video { 
+            border: 2px solid #555; 
+            border-radius: 8px; 
+            transform: scaleX(-1); 
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <h1>Air Instrument</h1>
+    <p>Right Hand = Pitch | Left Hand = Volume</p>
+    
+    <video id="webcam" width="640" height="480" autoplay playsinline></video>
+
+    <script src="app.js"></script>
+</body>
+</html>

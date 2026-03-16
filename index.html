@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Air Instrument</title>
     <style>
-        /* This just makes it look nice and centers everything */
         body { 
             font-family: sans-serif; 
             display: flex; 
@@ -15,8 +14,18 @@
             color: white; 
             margin-top: 50px; 
         }
-        /* We flip the video horizontally so it acts like a mirror */
-        video { 
+        .container {
+            position: relative; /* This lets us stack the video and canvas */
+            width: 640px;
+            height: 480px;
+        }
+        /* We flip both horizontally so it acts like a mirror */
+        video, canvas { 
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 640px; 
+            height: 480px;
             border: 2px solid #555; 
             border-radius: 8px; 
             transform: scaleX(-1); 
@@ -24,13 +33,17 @@
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 </head>
 <body>
     <h1>Air Instrument</h1>
     <p>Right Hand = Pitch | Left Hand = Volume</p>
     
-    <video id="webcam" width="640" height="480" autoplay playsinline></video>
+    <div class="container">
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="output_canvas"></canvas>
+    </div>
 
     <script src="app.js"></script>
 </body>

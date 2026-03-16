@@ -55,7 +55,7 @@ function drawGrid(ctx, width, height) {
   ctx.restore();
 }
 
-// --- 2. SETUP AUDIO ENGINE (CUSTOM SAMPLER) ---
+// --- 2. SETUP AUDIO ENGINE (HYBRID SAMPLER) ---
 let audioCtx;
 let audioBuffer = null;     
 let activeSource = null;    
@@ -63,12 +63,51 @@ let gainNode;
 let isAudioReady = false;
 let wasPinched = false;
 
+// MATHEMETICAL MAGIC: Generates a beautiful "plucked" Middle C instantly!
+function createDefaultSound(ctx) {
+    const sampleRate = ctx.sampleRate;
+    const duration = 1.5; // 1.5 seconds long
+    const buffer = ctx.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+    
+    for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        // Combine two sine waves for a richer tone (Middle C + Overtone)
+        const tone = Math.sin(2 * Math.PI * 261.63 * t) + (Math.sin(2 * Math.PI * 523.25 * t) * 0.3);
+        const decay = Math.exp(-t * 4); // Fade out quickly like a struck string
+        data[i] = tone * decay * 0.5; 
+    }
+    return buffer;
+}
+
+// Button Click: Starts the default instrument
+document.getElementById('startButton').addEventListener('click', () => {
+  if (isAudioReady) return; 
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  gainNode.connect(audioCtx.destination);
+  
+  // Load the mathematically generated default sound
+  audioBuffer = createDefaultSound(audioCtx);
+  isAudioReady = true;
+
+  const btn = document.getElementById('startButton');
+  btn.innerText = "Camera & Audio Active!";
+  btn.style.backgroundColor = "#4CAF50"; 
+
+  const statusText = document.getElementById('statusText');
+  statusText.innerText = "Playing Default Synth. Show your hands & pinch!";
+  statusText.style.color = "#4CAF50"; 
+});
+
+// File Upload: Overwrites the default instrument
 document.getElementById('soundUploader').addEventListener('change', async function(event) {
   const file = event.target.files[0];
   if (!file) return;
 
   const statusText = document.getElementById('statusText');
-  statusText.innerText = "Processing audio...";
+  statusText.innerText = "Processing custom audio...";
   statusText.style.color = "#ff9800";
 
   if (!audioCtx) {
@@ -80,10 +119,14 @@ document.getElementById('soundUploader').addEventListener('change', async functi
   const reader = new FileReader();
   reader.onload = async function(e) {
       const arrayBuffer = e.target.result;
+      // Overwrite the math sound with the user's custom sound!
       audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
       isAudioReady = true;
 
-      statusText.innerText = "Sound Loaded! Show your hands & pinch.";
+      document.getElementById('startButton').innerText = "Camera & Audio Active!";
+      document.getElementById('startButton').style.backgroundColor = "#4CAF50"; 
+
+      statusText.innerText = `Custom Sound Loaded: ${file.name}`;
       statusText.style.color = "#4CAF50"; 
   };
   reader.readAsArrayBuffer(file);
@@ -96,8 +139,8 @@ hands.onResults((results) => {
 
   let isPinched = false;
   let baseOffset = 0; 
-  let accidentalOffset = 0; // NEW: 0 = Natural, +1 = Sharp, -1 = Flat
-  let currentVolume = 0.8;  // Fixed volume, since left hand now controls pitch!
+  let accidentalOffset = 0; 
+  let currentVolume = 0.8;  
 
   if (results.multiHandLandmarks && results.multiHandedness) {
     for (let i = 0; i < results.multiHandLandmarks.length; i++) {
@@ -158,13 +201,13 @@ hands.onResults((results) => {
   canvasCtx.textAlign = "center";
   
   if (accidentalOffset === 1) {
-    canvasCtx.fillStyle = "#ff5252"; // Red for Sharp
+    canvasCtx.fillStyle = "#ff5252"; // Red
     canvasCtx.fillText("Mode: SHARP (#)", canvasElement.width / 2, 40);
   } else if (accidentalOffset === -1) {
-    canvasCtx.fillStyle = "#448aff"; // Blue for Flat
+    canvasCtx.fillStyle = "#448aff"; // Blue
     canvasCtx.fillText("Mode: FLAT (b)", canvasElement.width / 2, 40);
   } else {
-    canvasCtx.fillStyle = "#4CAF50"; // Green for Natural
+    canvasCtx.fillStyle = "#4CAF50"; // Green
     canvasCtx.fillText("Mode: NATURAL", canvasElement.width / 2, 40);
   }
   canvasCtx.restore();
@@ -175,7 +218,6 @@ hands.onResults((results) => {
       activeSource = audioCtx.createBufferSource();
       activeSource.buffer = audioBuffer;
       
-      // Combine the base note and the sharp/flat modifier!
       const finalOffset = baseOffset + accidentalOffset;
       activeSource.playbackRate.value = Math.pow(2, finalOffset / 12);
       

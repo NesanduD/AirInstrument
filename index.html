@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Air Instrument - Custom Sampler</title>
+    <title>Air Instrument - Pro</title>
     <style>
         body { 
             font-family: sans-serif; 
@@ -33,24 +33,37 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 20px;
-            padding: 15px;
+            padding: 20px;
             background: #333;
             border-radius: 8px;
             border: 1px solid #555;
+            width: 600px;
         }
-        input[type="file"] {
-            font-size: 16px;
+        button {
+            padding: 12px 24px;
+            font-size: 18px;
+            cursor: pointer;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            width: 100%;
         }
+        button:hover { background: #1976D2; }
+        input[type="file"] { font-size: 16px; margin-top: 5px; }
         .sustain-container {
-            margin-top: 10px;
             background: #444;
             padding: 10px 20px;
             border-radius: 5px;
             cursor: pointer;
             display: flex;
             align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            justify-content: center;
         }
         .sustain-container input {
             transform: scale(1.5);
@@ -68,11 +81,14 @@
     <p>Right Hand = Play Note | Left Hand (Height) = Sharp (High), Natural (Mid), Flat (Low)</p>
     
     <div class="controls">
-        <div>
-            <label for="soundUploader"><b>1. Choose a sound file (.mp3 or .wav):</b></label>
+        <button id="startButton">1. Start Instrument (Loads Default Synth)</button>
+        
+        <div style="text-align: center; width: 100%; border-top: 1px solid #555; padding-top: 12px;">
+            <label for="soundUploader"><b>2. Optional: Upload custom sound (.mp3/.wav):</b></label><br>
             <input type="file" id="soundUploader" accept="audio/*">
         </div>
-        <span id="statusText" style="color: #ff9800;">Waiting for sound file...</span>
+
+        <span id="statusText" style="color: #ff9800; font-weight: bold;">Waiting to start...</span>
         
         <label class="sustain-container">
             <input type="checkbox" id="sustainToggle">

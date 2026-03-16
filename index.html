@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Air Instrument</title>
+    <title>Air Instrument - Custom Sampler</title>
     <style>
         body { 
             font-family: sans-serif; 
@@ -15,11 +15,10 @@
             margin-top: 50px; 
         }
         .container {
-            position: relative; /* This lets us stack the video and canvas */
+            position: relative; 
             width: 640px;
             height: 480px;
         }
-        /* We flip both horizontally so it acts like a mirror */
         video, canvas { 
             position: absolute;
             top: 0;
@@ -30,6 +29,34 @@
             border-radius: 8px; 
             transform: scaleX(-1); 
         }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            border: 1px solid #555;
+        }
+        input[type="file"] {
+            font-size: 16px;
+        }
+        .sustain-container {
+            margin-top: 10px;
+            background: #444;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .sustain-container input {
+            transform: scale(1.5);
+            margin-right: 15px;
+            cursor: pointer;
+        }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
@@ -38,8 +65,21 @@
 </head>
 <body>
     <h1>Air Instrument</h1>
-    <p>Right Hand = Pitch | Left Hand = Volume</p>
+    <p>Right Hand = Play Note | Left Hand (Height) = Sharp (High), Natural (Mid), Flat (Low)</p>
     
+    <div class="controls">
+        <div>
+            <label for="soundUploader"><b>1. Choose a sound file (.mp3 or .wav):</b></label>
+            <input type="file" id="soundUploader" accept="audio/*">
+        </div>
+        <span id="statusText" style="color: #ff9800;">Waiting for sound file...</span>
+        
+        <label class="sustain-container">
+            <input type="checkbox" id="sustainToggle">
+            <b>Sustain Pedal (Let notes ring out)</b>
+        </label>
+    </div>
+
     <div class="container">
         <video id="webcam" autoplay playsinline></video>
         <canvas id="output_canvas"></canvas>
